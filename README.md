@@ -39,7 +39,7 @@ sudo bash deploy/install.sh     # поставит Docker, спросит ток
 
 ### Где взять настройки
 - **BOT_TOKEN** выдаёт [@BotFather](https://t.me/BotFather) по команде `/newbot`. Название, описание и аватарку возьмите из `docs/design.md` (раздел 8–9).
-- **OPENAI_API_KEY** — ключ anymodel.org. Модель по умолчанию `cx/gpt-6-luna`, менять в `OPENAI_MODEL`. Можно подключить Claude напрямую: `AI_PROVIDER=anthropic` и `ANTHROPIC_API_KEY`. Без ключа бот работает, но без AI-помощника.
+- **OPENAI_API_KEY** — ключ anymodel.org. Модель по умолчанию `ag/gemini-3.5-flash-lite` (быстрая и дешёвая), менять в `OPENAI_MODEL`. Можно подключить Claude напрямую: `AI_PROVIDER=anthropic` и `ANTHROPIC_API_KEY`. Без ключа бот работает, но без AI-помощника.
 - **MANAGER_CHAT_ID**: добавьте бота в группу менеджеров и узнайте ID группы, например через @getidsbot. Выглядит как `-100…`.
 - **ADMIN_IDS** — ваш Telegram ID, его показывает @userinfobot.
 
