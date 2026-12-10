@@ -51,12 +51,12 @@ async def answer(
                 return
         products = await assistant.repo.get_products(reply.product_ids) if reply.product_ids else []
         try:
-            await message.answer(reply.text, reply_markup=keyboards.ai_answer_kb(products),
+            await message.answer(reply.text, reply_markup=keyboards.ai_answer_kb(products, reply.wants_manager),
                                  disable_web_page_preview=True)
         except Exception:  # noqa: BLE001 — на случай невалидной разметки отправим без HTML
             log.exception("send AI answer failed, retry as plain text")
             with contextlib.suppress(Exception):
-                await message.answer(reply.text, parse_mode=None, reply_markup=keyboards.ai_answer_kb(products))
+                await message.answer(reply.text, parse_mode=None, reply_markup=keyboards.ai_answer_kb(products, reply.wants_manager))
 
 
 @router.message(AiStates.chat, F.text == keyboards.AI_RESET_TEXT)

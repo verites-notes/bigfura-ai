@@ -205,3 +205,10 @@ def test_san_truncate():
     assert len(out) <= 3800 and out.endswith("</b>") and "…" in out
     out = sanitize_telegram_html("x" * 5000 + " &amp; ")
     assert len(out) <= 3800
+
+
+async def test_request_manager_does_not_claim_manager_was_notified():
+    from ai.tools import ToolExecutor
+
+    res, ids, mgr = await ToolExecutor(None).execute("request_manager", {"reason": "VIN"})
+    assert mgr is True and "НЕ уведомлён" in res and "будет подключён" not in res

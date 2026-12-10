@@ -228,8 +228,11 @@ def compare_kb(products: list[Product]) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-def ai_answer_kb(products: list[Product]) -> InlineKeyboardMarkup:
+def ai_answer_kb(products: list[Product], wants_manager: bool = False) -> InlineKeyboardMarkup:
     rows = _product_rows(products[:5])
+    if wants_manager:
+        rows.append([IB(text="📝 Оставить заявку", callback_data=LEAD_QUESTION),
+                     IB(text="🔧 Подбор по VIN", callback_data=MenuCb(action="vin").pack())])
     rows.append([IB(text="🧑‍💼 Связаться с менеджером", callback_data=MenuCb(action="contacts").pack())])
     rows.append([IB(text="🔄 Новый диалог", callback_data=AI_RESET)])
     return InlineKeyboardMarkup(inline_keyboard=rows)

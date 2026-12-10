@@ -104,3 +104,13 @@ def test_texts_escape():
     assert len(texts.BOT_COMMANDS) == 10
     assert set(texts.STORES) == {"khimki", "mytishchi"}
     assert len(texts.BOTFATHER_ABOUT) <= 120 and len(texts.BOTFATHER_DESCRIPTION) <= 512
+
+
+def test_ai_answer_kb_shows_lead_buttons_when_manager_needed():
+    from bot.ui.keyboards import ai_answer_kb
+
+    def datas(kb):
+        return [b.callback_data for row in kb.inline_keyboard for b in row]
+
+    assert "lead_question" not in datas(ai_answer_kb([]))
+    assert "lead_question" in datas(ai_answer_kb([], wants_manager=True))
