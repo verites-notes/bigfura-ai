@@ -206,7 +206,34 @@ class Assistant:
                     f"{'в наличии' if p.in_stock else 'под заказ'}; {p.url}]\n\n{user_text}"
                 )
         messages: list[dict] = [*self._history.get(user_id, []), {"role": "user", "content": user_text}]
+        final_text, found_ids, wants_manager = await self._run_loop(messages)
 
+        safe = sanitize_telegram_html(final_text) or EMPTY_REPLY
+        product_ids = await self._pick_products(final_text, found_ids)
+
+        # в историю — только текст пользователя и финальный текст ассистента
+        hist = self._history.setdefault(user_id, [])
+        hist.append({"role": "user", "content": user_text})
+        hist.append({"role": "assistant", "content": safe})
+        self._trim(hist)
+        return AssistantReply(text=safe, product_ids=product_ids, wants_manager=wants_manager)
+
+    async def _run_tool(self, name: str, args: dict, found_ids: list[int]) -> tuple[str, bool, bool]:
+        """Выполняет инструмент. Возвращает (результат, is_error, wants_manager)."""
+        try:
+            res, ids, mgr = await self.executor.execute(name, args or {})
+            for pid in ids:
+                if pid not in found_ids:
+                    found_ids.append(pid)
+            return res, False, mgr
+        except ToolError as e:
+            return str(e), True, False
+        except Exception as e:  # noqa: BLE001 — ошибка БД и т.п. не должна ронять диалог
+            log.exception("tool %s failed", name)
+            return f"Внутренняя ошибка инструмента: {e}", True, False
+
+    async def _run_loop(self, messages: list[dict]) -> tuple[str, list[int], bool]:
+        """Цикл tool use (Anthropic Messages API). Возвращает (текст, найденные id, нужен менеджер)."""
         found_ids: list[int] = []
         wants_manager = False
         final_text = ""
@@ -226,31 +253,14 @@ class Assistant:
             messages.append({"role": "assistant", "content": [_block_to_param(b) for b in resp.content]})
             results = []
             for tu in tool_uses:  # все tool_result — одним user-сообщением
-                try:
-                    res, ids, mgr = await self.executor.execute(tu.name, tu.input or {})
-                    results.append({"type": "tool_result", "tool_use_id": tu.id, "content": res})
-                    for pid in ids:
-                        if pid not in found_ids:
-                            found_ids.append(pid)
-                    wants_manager = wants_manager or mgr
-                except ToolError as e:
-                    results.append({"type": "tool_result", "tool_use_id": tu.id,
-                                    "content": str(e), "is_error": True})
-                except Exception as e:  # noqa: BLE001 — ошибка БД и т.п. не должна ронять диалог
-                    log.exception("tool %s failed", tu.name)
-                    results.append({"type": "tool_result", "tool_use_id": tu.id,
-                                    "content": f"Внутренняя ошибка инструмента: {e}", "is_error": True})
+                res, is_err, mgr = await self._run_tool(tu.name, tu.input, found_ids)
+                wants_manager = wants_manager or mgr
+                item = {"type": "tool_result", "tool_use_id": tu.id, "content": res}
+                if is_err:
+                    item["is_error"] = True
+                results.append(item)
             messages.append({"role": "user", "content": results})
-
-        safe = sanitize_telegram_html(final_text) or EMPTY_REPLY
-        product_ids = await self._pick_products(final_text, found_ids)
-
-        # в историю — только текст пользователя и финальный текст ассистента
-        hist = self._history.setdefault(user_id, [])
-        hist.append({"role": "user", "content": user_text})
-        hist.append({"role": "assistant", "content": safe})
-        self._trim(hist)
-        return AssistantReply(text=safe, product_ids=product_ids, wants_manager=wants_manager)
+        return final_text, found_ids, wants_manager
 
     def _trim(self, hist: list[dict]) -> None:
         """Обрезает историю до history_limit, начиная всегда с user (пары не рвутся)."""

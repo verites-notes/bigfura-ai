@@ -12,6 +12,12 @@ def _ids(raw: str) -> list[int]:
 @dataclass(frozen=True)
 class Settings:
     bot_token: str = os.getenv("BOT_TOKEN", "")
+    # AI-провайдер: "openai" — любой OpenAI-совместимый API (anymodel.org и т.п.), "anthropic" — Claude API
+    ai_provider: str = os.getenv("AI_PROVIDER", "openai").lower()
+    openai_base_url: str = os.getenv("OPENAI_BASE_URL", "https://anymodel.org/v1")
+    openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
+    openai_model: str = os.getenv("OPENAI_MODEL", "gpt-5.6-terra")
+    openai_reasoning_effort: str = os.getenv("OPENAI_REASONING_EFFORT", "low")
     anthropic_api_key: str = os.getenv("ANTHROPIC_API_KEY", "")
     anthropic_model: str = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5")
     manager_chat_id: int = int(os.getenv("MANAGER_CHAT_ID", "0") or 0)

@@ -11,7 +11,7 @@ from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.types import BotCommand
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
-from ai.assistant import Assistant
+from ai import create_assistant
 from bot import sync
 from bot.handlers import admin, ai_chat, cart, catalog, favorites, lead, search, start
 from bot.middlewares import UserMiddleware
@@ -22,7 +22,7 @@ from db.repo import Repo
 log = logging.getLogger("bigfura")
 
 
-def build_dispatcher(repo: Repo, assistant: Assistant) -> Dispatcher:
+def build_dispatcher(repo: Repo, assistant) -> Dispatcher:
     dp = Dispatcher(storage=MemoryStorage())
     dp["repo"] = repo
     dp["assistant"] = assistant
@@ -43,9 +43,9 @@ async def main() -> None:
         raise SystemExit("BOT_TOKEN не задан (см. .env.example)")
 
     repo = await Repo(settings.db_path).connect()
-    assistant = Assistant(repo, settings.anthropic_api_key, settings.anthropic_model, settings.ai_history_limit)
+    assistant = create_assistant(repo, settings)
     if not assistant.enabled:
-        log.warning("ANTHROPIC_API_KEY не задан — AI-ассистент отключён, работает только поиск")
+        log.warning("ключ AI API не задан — AI-ассистент отключён, работает только поиск")
 
     bot = Bot(settings.bot_token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
     dp = build_dispatcher(repo, assistant)
