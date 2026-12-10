@@ -16,7 +16,7 @@ class Settings:
     ai_provider: str = os.getenv("AI_PROVIDER", "openai").lower()
     openai_base_url: str = os.getenv("OPENAI_BASE_URL", "https://anymodel.org/v1")
     openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
-    openai_model: str = os.getenv("OPENAI_MODEL", "gpt-5.6-terra")
+    openai_model: str = os.getenv("OPENAI_MODEL", "cx/gpt-6-luna")
     openai_reasoning_effort: str = os.getenv("OPENAI_REASONING_EFFORT", "low")
     anthropic_api_key: str = os.getenv("ANTHROPIC_API_KEY", "")
     anthropic_model: str = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5")
