@@ -18,21 +18,28 @@ Telegram-бот для [bigfura.ru](https://bigfura.ru) с AI-консульта
 
 Каталог бот берёт с сайта: обходит страницы из `sitemap.xml` раз в сутки с соблюдением `robots.txt` и складывает товары в SQLite с полнотекстовым поиском FTS5.
 
-## Быстрый старт (VPS + Docker)
+## Установка на сервер (VPS, Ubuntu/Debian)
 
 ```bash
-git clone <repo> bigfura-ai && cd bigfura-ai
-cp .env.example .env        # заполните BOT_TOKEN, ANTHROPIC_API_KEY, MANAGER_CHAT_ID, ADMIN_IDS
-mkdir -p data && sudo chown 1000:1000 data
-docker compose up -d --build
-docker compose logs -f
+ssh root@<IP-сервера>
+apt-get update && apt-get install -y git
+git clone -b claude/gracious-ramanujan-ksedq6 https://github.com/verites-notes/bigfura-ai.git
+cd bigfura-ai
+sudo bash deploy/install.sh     # поставит Docker, спросит токены, соберёт и запустит бота
 ```
 
-При первом запуске каталог пуст, и бот сам запускает загрузку. Около 2400 страниц при 1.5 запроса в секунду занимают примерно 30 минут. Поиск работает уже во время загрузки.
+Репозиторий приватный, поэтому `git clone` спросит логин GitHub и пароль. Вместо пароля нужен Personal Access Token: GitHub → Settings → Developer settings → Tokens, право `Contents: Read`.
+
+Команды:
+- логи: `docker compose logs -f`;
+- перезапуск: `docker compose restart`;
+- обновление: `git pull && sudo bash deploy/install.sh`.
+
+При первом запуске каталог пуст, и бот сам запускает загрузку. Около 2400 страниц при 1.5 запроса в секунду занимают примерно 30 минут.
 
 ### Где взять настройки
 - **BOT_TOKEN** выдаёт [@BotFather](https://t.me/BotFather) по команде `/newbot`. Название, описание и аватарку возьмите из `docs/design.md` (раздел 8–9).
-- **ANTHROPIC_API_KEY** создаётся на console.anthropic.com. Без ключа бот работает, но без AI-помощника.
+- **OPENAI_API_KEY** — ключ anymodel.org. Модель по умолчанию `cx/gpt-6-luna`, менять в `OPENAI_MODEL`. Можно подключить Claude напрямую: `AI_PROVIDER=anthropic` и `ANTHROPIC_API_KEY`. Без ключа бот работает, но без AI-помощника.
 - **MANAGER_CHAT_ID**: добавьте бота в группу менеджеров и узнайте ID группы, например через @getidsbot. Выглядит как `-100…`.
 - **ADMIN_IDS** — ваш Telegram ID, его показывает @userinfobot.
 
